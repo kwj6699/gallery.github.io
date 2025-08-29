@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>완주의 사진 갤러리</title>
+  <style>
+    :root {
+      --gap: 14px;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f7f9fc;
+      color: #222;
+    }
+
+    /* 상단바 (이전 섹션들과 연결 느낌) */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: #2e8b57; color: #fff; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    nav .brand { font-weight: 700; }
+    nav a { color: #fff; text-decoration: none; margin-left: 14px; }
+    nav a:hover { text-decoration: underline; }
+
+    header {
+      padding: 44px 20px 10px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; color: #2e8b57; }
+    header p { margin: 0; color: #444; }
+
+    /* 그리드 갤러리 */
+    .grid {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--gap);
+      max-width: 1200px;
+      margin: 0 auto 60px;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      transition: transform .18s ease, box-shadow .18s ease;
+      cursor: zoom-in;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.10);
+    }
+    .card img {
+      display: block;
+      width: 100%; height: 220px; object-fit: cover;
+      filter: saturate(1.02);
+      transition: transform .25s ease;
+    }
+    .card:hover img { transform: scale(1.03); }
+    .caption {
+      padding: 10px 12px; font-size: 14px; color: #555;
+      border-top: 1px solid #eef1f6;
+    }
+
+    /* 라이트박스(모달) */
+    .lightbox {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-content {
+      position: relative; max-width: 90vw; max-height: 86vh;
+    }
+    .lightbox img {
+      display: block; max-width: 100%; max-height: 86vh;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(0,0,0,.35);
+    }
+    .lightbox .close {
+      position: absolute; top: -10px; right: -10px;
+      background: #fff; color: #111;
+      border: none; border-radius: 999px;
+      width: 34px; height: 34px; font-size: 18px;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.2);
+    }
+    .lightbox .meta {
+      margin-top: 10px; color: #eee; text-align: center; font-size: 14px;
+    }
+
+    footer {
+      text-align: center; padding: 30px 20px; color: #666;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">완주 갤러리</div>
+    <div class="links">
+      <a href="#gallery">갤러리</a>
+      <a href="#contact">문의</a>
+    </div>
+  </nav>
+
+  <header>
+    <h1>사진 갤러리 📷</h1>
+    <p>카드를 클릭하면 큰 이미지로 확대됩니다. (ESC로 닫기)</p>
+  </header>
+
+  <main id="gallery" class="grid">
+    <!-- 임시 샘플 이미지: 언제든지 본인 사진 URL로 교체 가능 -->
+    <!-- loading="lazy"로 성능 최적화 -->
+    <figure class="card" data-full="https://picsum.photos/id/1015/1600/1000">
+      <img src="https://picsum.photos/id/1015/600/400" alt="산과 호수 풍경" loading="lazy">
+      <figcaption class="caption">산과 호수</figcaption>
+    </figure>
+    <figure class="card" data-full="https://picsum.photos/id/1025/1600/1000">
+      <img src="https://picsum.photos/id/1025/600/400" alt="강아지" loading="lazy">
+      <figcaption class="caption">강아지</figcaption>
+    </figure>
+    <figure class="card" data-full="https://picsum.photos/id/1003/1600/1000">
+      <img src="https://picsum.photos/id/1003/600/400" alt="도시 스카이라인" loading="lazy">
+      <figcaption class="caption">도시</figcaption>
+    </figure>
+    <figure class="card" data-full="https://picsum.photos/id/1040/1600/1000">
+      <img src="https://picsum.photos/id/1040/600/400" alt="숲의 길" loading="lazy">
+      <figcaption class="caption">숲의 길</figcaption>
+    </figure>
+    <figure class="card" data-full="https://picsum.photos/id/1031/1600/1000">
+      <img src="https://picsum.photos/id/1031/600/400" alt="바다" loading="lazy">
+      <figcaption class="caption">바다</figcaption>
+    </figure>
+    <figure class="card" data-full="https://picsum.photos/id/1011/1600/1000">
+      <img src="https://picsum.photos/id/1011/600/400" alt="폭포" loading="lazy">
+      <figcaption class="caption">폭포</figcaption>
+    </figure>
+  </main>
+
+  <!-- 라이트박스 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-content">
+      <button class="close" aria-label="닫기" id="closeBtn">✕</button>
+      <img id="lightImg" alt="확대 이미지">
+      <div class="meta" id="lightMeta"></div>
+    </div>
+  </div>
+
+  <footer id="contact">
+    문의: <a href="mailto:wanju@example.com">wanju@example.com</a>
+  </footer>
+
+  <script>
+    // 카드 클릭 -> 라이트박스 열기
+    const lightbox = document.getElementById('lightbox');
+    const lightImg = document.getElementById('lightImg');
+    const lightMeta = document.getElementById('lightMeta');
+    const closeBtn = document.getElementById('closeBtn');
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', () => {
+        const full = card.getAttribute('data-full');
+        const caption = card.querySelector('.caption')?.textContent || '';
+        lightImg.src = full;
+        lightImg.alt = caption;
+        lightMeta.textContent = caption;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightImg.src = '';
+    }
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox(); // 배경 클릭 시 닫기
+    });
+    closeBtn.addEventListener('click', closeLightbox);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();   // ESC로 닫기
+    });
+  </script>
+</body>
+</html>
